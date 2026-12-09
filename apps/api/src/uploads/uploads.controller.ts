@@ -52,7 +52,9 @@ function detectFileType(buf: Buffer): { ext: 'jpg' | 'png' | 'webp' | 'pdf'; mim
 
 @Controller('uploads')
 export class UploadsController {
-  private readonly baseDir = path.join(process.cwd(), 'uploads');
+  private readonly baseDir = process.env.VERCEL
+    ? path.join('/tmp', 'uploads')
+    : path.join(process.cwd(), 'uploads');
 
   @Post()
   @UseInterceptors(

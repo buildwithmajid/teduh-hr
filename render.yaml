@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: teduh-hr-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTO_SEED
+        value: "true"
+      - key: SEED_DEFAULT_PASSWORD
+        value: Demo-Hris-2026!
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_MFA_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEYS
+        sync: false
+      - key: HMAC_KEY
+        sync: false

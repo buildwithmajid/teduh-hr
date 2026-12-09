@@ -12,6 +12,7 @@ RUN npm ci
 FROM deps AS build
 ARG API_URL=http://api:3100
 ENV API_URL=$API_URL
+ENV DOCKER_BUILD=1
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY apps/web ./apps/web
 RUN npm run build -w @hris/web

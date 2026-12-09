@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ChevronDown, Loader2, X, XCircle } from 'lucide-react';
 import {
   ButtonHTMLAttributes,
@@ -522,25 +523,34 @@ export function Tabs<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const groupId = useId();
   return (
     <div role="tablist" className="mb-5 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-line">
-      {tabs.map((t) => (
-        <button
-          key={t.value}
-          role="tab"
-          type="button"
-          aria-selected={value === t.value}
-          onClick={() => onChange(t.value)}
-          className={cn(
-            '-mb-px cursor-pointer whitespace-nowrap border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors',
-            value === t.value
-              ? 'border-brand-600 text-brand-700'
-              : 'border-transparent text-ink-muted hover:border-line-strong hover:text-ink',
-          )}
-        >
-          {t.label}
-        </button>
-      ))}
+      {tabs.map((t) => {
+        const active = value === t.value;
+        return (
+          <button
+            key={t.value}
+            role="tab"
+            type="button"
+            aria-selected={active}
+            onClick={() => onChange(t.value)}
+            className={cn(
+              'relative cursor-pointer whitespace-nowrap px-3.5 py-2.5 text-sm font-medium transition-colors',
+              active ? 'text-brand-700' : 'text-ink-muted hover:text-ink',
+            )}
+          >
+            {t.label}
+            {active && (
+              <motion.span
+                layoutId={`tab-indicator-${groupId}`}
+                transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-600"
+              />
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -667,41 +677,51 @@ export function Drawer({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex justify-end print:static print:block">
-      <div
-        className="fixed inset-0 bg-ink/40 backdrop-blur-[1px] print:hidden"
-        onClick={onClose}
-        aria-hidden
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="animate-drawer-in relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-line bg-surface shadow-2xl print:h-auto print:max-w-none print:border-0 print:shadow-none"
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4 print:hidden">
-          <div className="min-w-0">
-            <h2 className="truncate text-[15px] font-semibold text-ink">{title}</h2>
-            {description && <p className="mt-0.5 truncate text-xs text-ink-muted">{description}</p>}
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {headerActions}
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-md p-1.5 text-ink-subtle transition-colors hover:bg-rail hover:text-ink"
-              aria-label="Tutup panel"
-            >
-              <X className="size-4" />
-            </button>
-          </div>
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex justify-end print:static print:block">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 bg-ink/40 backdrop-blur-[1px] print:hidden"
+            onClick={onClose}
+            aria-hidden
+          />
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-line bg-surface shadow-2xl print:h-auto print:max-w-none print:border-0 print:shadow-none"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4 print:hidden">
+              <div className="min-w-0">
+                <h2 className="truncate text-[15px] font-semibold text-ink">{title}</h2>
+                {description && <p className="mt-0.5 truncate text-xs text-ink-muted">{description}</p>}
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                {headerActions}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="cursor-pointer rounded-md p-1.5 text-ink-subtle transition-colors hover:bg-rail hover:text-ink"
+                  aria-label="Tutup panel"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto px-5 py-5 print:overflow-visible print:p-0">{children}</div>
+          </motion.aside>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-5 print:overflow-visible print:p-0">{children}</div>
-      </aside>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }
 

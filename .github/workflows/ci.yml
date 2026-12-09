@@ -29,11 +29,10 @@ jobs:
       PORT: 3100
       DATABASE_URL: postgresql://hris:hris_dev_password@localhost:5433/hris?schema=public
       JWT_ACCESS_SECRET: ci-access-secret-must-be-at-least-32-chars-long
-      JWT_REFRESH_SECRET: ci-refresh-secret-must-be-at-least-32-chars-long
       JWT_MFA_SECRET: ci-mfa-secret-must-be-at-least-32-chars-long
-      ENCRYPTION_KEYS: v1:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-      HMAC_KEY: fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
-      CORS_ORIGINS: http://localhost:3001
+      ENCRYPTION_KEYS: v1:MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+      HMAC_KEY: ZmVkY2JhOTg3NjU0MzIxMGZlZGNiYTk4NzY1NDMyMTA=
+      CORS_ORIGIN: http://localhost:3001
       SEED_DEFAULT_PASSWORD: Demo-Hris-2026!
     steps:
       - uses: actions/checkout@v4

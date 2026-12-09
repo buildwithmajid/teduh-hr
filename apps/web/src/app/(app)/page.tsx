@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,6 +20,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { AnimatedNumber, FadeIn, MOTION_EASE } from '@/components/motion';
 import {
   Avatar,
   Badge,
@@ -163,7 +165,9 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {isOrgAdmin ? <OrgDashboard /> : <PersonalDashboard />}
+      <FadeIn delay={0.04}>
+        {isOrgAdmin ? <OrgDashboard /> : <PersonalDashboard />}
+      </FadeIn>
     </div>
   );
 }
@@ -247,7 +251,13 @@ function OrgDashboard() {
               <ArrowUpRight className="size-3.5 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-600" />
             </div>
             <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-ink tabular">
-              {canEmployees ? (active.data?.total ?? '—') : (departments.data?.reduce((s, d) => s + d._count.employees, 0) ?? '—')}
+              {canEmployees
+                ? active.data?.total !== undefined
+                  ? <AnimatedNumber value={active.data.total} />
+                  : '—'
+                : departments.data
+                  ? <AnimatedNumber value={departments.data.reduce((s, d) => s + d._count.employees, 0)} />
+                  : '—'}
             </p>
             <p className="mt-1 text-xs text-ink-subtle">
               {departments.data?.length ?? 0} departemen · {locations.data?.length ?? 0} lokasi
@@ -264,7 +274,7 @@ function OrgDashboard() {
               )}
             </div>
             <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-ink tabular">
-              {canAttendance ? (attendanceToday.isPending ? '—' : presentToday) : '—'}
+              {canAttendance ? (attendanceToday.isPending ? '—' : <AnimatedNumber value={presentToday} />) : '—'}
               {canAttendance && totalActive > 0 && (
                 <span className="ml-1 text-base font-normal text-ink-subtle">/ {totalActive}</span>
               )}
@@ -282,7 +292,7 @@ function OrgDashboard() {
               )}
             </div>
             <p className="mt-2 font-mono text-3xl font-semibold tracking-tight text-ink tabular">
-              {pendingApprovals.isPending ? '—' : pendingReqCount}
+              {pendingApprovals.isPending ? '—' : <AnimatedNumber value={pendingReqCount} />}
             </p>
             <p className="mt-1 text-xs text-ink-subtle">
               {pendingPayrollCount > 0
@@ -310,7 +320,7 @@ function OrgDashboard() {
                 {payrollAnalytics.isPending
                   ? '—'
                   : latestPayroll
-                    ? formatCompactRp(latestPayroll.totalCompanyCost)
+                    ? <AnimatedNumber value={latestPayroll.totalCompanyCost} format={formatCompactRp} />
                     : 'Belum ada'}
               </p>
               <p className="mt-1 text-xs text-brand-800/80">
@@ -377,7 +387,7 @@ function OrgDashboard() {
                 ) : (
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6">
-                      {series.map((pt) => {
+                      {series.map((pt, idx) => {
                         const heightPct = Math.max(12, Math.round((pt.totalCompanyCost / maxPayrollCost) * 100));
                         const thpPct =
                           pt.totalCompanyCost > 0
@@ -387,7 +397,7 @@ function OrgDashboard() {
                           <Link
                             key={pt.id}
                             href={`/payroll/${pt.id}`}
-                            className="group relative flex flex-col justify-end rounded-md border border-line bg-canvas/50 p-3 transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                            className="group relative flex flex-col justify-end rounded-md border border-line bg-canvas/50 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300 hover:bg-brand-50/40"
                           >
                             {/* Interactive Hover Tooltip */}
                             <div className="pointer-events-none invisible absolute -top-2 left-1/2 z-20 w-48 -translate-x-1/2 -translate-y-full rounded-md border border-stone-700 bg-ink p-2.5 text-[11px] text-white opacity-0 shadow-lg transition-all duration-150 group-hover:visible group-hover:opacity-100">
@@ -419,15 +429,17 @@ function OrgDashboard() {
                               )}
                             </div>
                             <div className="flex h-28 items-end">
-                              <div
-                                className="relative w-full overflow-hidden rounded-t bg-brand-200/80 transition-all group-hover:bg-brand-300/80"
-                                style={{ height: `${heightPct}%` }}
+                              <motion.div
+                                initial={{ height: 0 }}
+                                animate={{ height: `${heightPct}%` }}
+                                transition={{ duration: 0.65, delay: 0.08 + idx * 0.07, ease: MOTION_EASE }}
+                                className="relative w-full overflow-hidden rounded-t bg-brand-200/80 transition-colors group-hover:bg-brand-300/80"
                               >
                                 <div
                                   className="absolute inset-x-0 bottom-0 bg-brand-600 transition-colors group-hover:bg-brand-700"
                                   style={{ height: `${thpPct}%` }}
                                 />
-                              </div>
+                              </motion.div>
                             </div>
                             <p className="mt-2 font-mono text-xs font-semibold text-ink tabular">
                               {formatCompactRp(pt.totalCompanyCost)}
@@ -593,7 +605,12 @@ function OrgDashboard() {
                           </span>
                         </div>
                         <div className="h-1.5 overflow-hidden rounded-full bg-rail">
-                          <div className="h-full rounded-full bg-brand-600/85" style={{ width: `${pct}%` }} />
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${pct}%` }}
+                            transition={{ duration: 0.6, ease: MOTION_EASE }}
+                            className="h-full rounded-full bg-brand-600/85"
+                          />
                         </div>
                       </li>
                     );

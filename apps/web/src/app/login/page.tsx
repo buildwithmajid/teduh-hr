@@ -1,10 +1,17 @@
 'use client';
 
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { FormEvent, Suspense, useEffect, useState } from 'react';
 import QRCode from 'react-qr-code';
+import {
+  ArchitecturalBlueprintOverlay,
+  CircleRevealButton,
+  FannedStudioCards,
+  FlutedGlassSunlight,
+} from '@/components/architectural-login-art';
 import { BrandMark } from '@/components/brand-mark';
 import { Alert, Button, Field, Input, Select, Spinner } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
@@ -16,6 +23,8 @@ type Step =
   | { kind: 'company'; companies: { id: string; name: string }[] }
   | { kind: 'mfa_verify'; mfaToken: string }
   | { kind: 'mfa_setup'; mfaToken: string; otpauthUrl?: string; secret?: string };
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 function LoginForm() {
   const { status, startSession } = useAuth();
@@ -100,8 +109,14 @@ function LoginForm() {
   const heading = headingByStep[step.kind];
 
   return (
-    <div className="w-full max-w-[380px]">
-      <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: EASE }}
+      className="relative w-full max-w-[420px]"
+    >
+      {/* Mobile brand header */}
+      <div className="mb-6 flex items-center gap-2.5 lg:hidden">
         <BrandMark />
         <div>
           <p className="text-sm font-semibold leading-tight text-ink">TeduhHR</p>
@@ -109,144 +124,193 @@ function LoginForm() {
         </div>
       </div>
 
-      <div className="mb-7">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{heading.title}</h1>
-        {heading.subtitle && <p className="mt-1.5 text-sm text-ink-muted">{heading.subtitle}</p>}
-      </div>
-
-      {params.get('expired') && step.kind === 'credentials' && (
-        <div className="mb-5">
-          <Alert tone="amber">Sesi Anda berakhir. Silakan masuk kembali.</Alert>
-        </div>
-      )}
-      {error && (
-        <div className="mb-5">
-          <Alert>{error}</Alert>
-        </div>
-      )}
-
-      {step.kind === 'credentials' && (
-        <form onSubmit={(e) => submitCredentials(e)} className="space-y-4">
-          <Field label="Email">
-            {(id) => (
-              <Input
-                id={id}
-                type="email"
-                autoComplete="username"
-                placeholder="hr@ruangteduh.test"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Password">
-            {(id) => (
-              <div className="relative">
-                <Input
-                  id={id}
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pr-10"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1.5 text-ink-subtle transition-colors hover:bg-rail hover:text-ink"
-                >
-                  {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
-                </button>
-              </div>
-            )}
-          </Field>
-          <div className="pt-1">
-            <Button type="submit" loading={busy} className="h-10 w-full">
-              Masuk
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {step.kind === 'company' && (
-        <form
-          onSubmit={(e) => submitCredentials(e, String(new FormData(e.currentTarget).get('companyId')))}
-          className="space-y-4"
-        >
-          <Field label="Perusahaan">
-            {(id) => (
-              <Select id={id} name="companyId" required>
-                {step.companies.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <div className="space-y-2 pt-1">
-            <Button type="submit" loading={busy} className="h-10 w-full">
-              Lanjut
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={backToStart}>
-              Kembali
-            </Button>
-          </div>
-        </form>
-      )}
-
-      {step.kind === 'mfa_setup' && (
-        <form onSubmit={submitCode} className="space-y-4">
-          <div className="flex items-start gap-2.5 rounded-md border border-line bg-surface p-3.5 text-xs leading-relaxed text-ink-muted">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
-            <p>
-              Pindai kode QR menggunakan Google Authenticator, Microsoft Authenticator, atau 1Password, lalu masukkan kode 6 digitnya.
+      {/* Swiss-style elevated login card */}
+      <div className="rounded-2xl border border-line bg-surface/95 p-7 shadow-[0_24px_60px_-24px_rgba(24,23,21,0.18)] backdrop-blur-md sm:p-8">
+        <div className="mb-6 flex items-center justify-between border-b border-line pb-5">
+          <div>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-brand-700">
+              Portal Karyawan
             </p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink">{heading.title}</h1>
+            {heading.subtitle && <p className="mt-1 text-sm text-ink-muted">{heading.subtitle}</p>}
           </div>
-          {step.otpauthUrl ? (
-            <>
-              <div className="flex justify-center rounded-lg border border-line bg-surface p-4">
-                <QRCode value={step.otpauthUrl} size={172} />
-              </div>
-              <details className="text-xs text-ink-muted">
-                <summary className="cursor-pointer hover:text-ink">Tidak bisa memindai? Masukkan kode manual</summary>
-                <code className="mt-2 block break-all rounded-md border border-line bg-surface p-2.5 font-mono text-ink">
-                  {step.secret}
-                </code>
-              </details>
-            </>
-          ) : (
-            <Spinner label="Menyiapkan kode QR…" />
-          )}
-          <CodeField />
-          <div className="space-y-2 pt-1">
-            <Button type="submit" loading={busy} disabled={!step.otpauthUrl} className="h-10 w-full">
-              Aktifkan & masuk
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={backToStart}>
-              Batal
-            </Button>
+          <div className="hidden lg:block">
+            <BrandMark />
           </div>
-        </form>
-      )}
+        </div>
 
-      {step.kind === 'mfa_verify' && (
-        <form onSubmit={submitCode} className="space-y-4">
-          <CodeField />
-          <div className="space-y-2 pt-1">
-            <Button type="submit" loading={busy} className="h-10 w-full">
-              Verifikasi
-            </Button>
-            <Button variant="ghost" className="w-full" onClick={backToStart}>
-              Batal
-            </Button>
-          </div>
-        </form>
-      )}
-    </div>
+        <AnimatePresence mode="wait">
+          {params.get('expired') && step.kind === 'credentials' && (
+            <motion.div
+              key="expired-alert"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="mb-5"
+            >
+              <Alert tone="amber">Sesi Anda berakhir. Silakan masuk kembali.</Alert>
+            </motion.div>
+          )}
+          {error && (
+            <motion.div
+              key="error-alert"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="mb-5"
+            >
+              <Alert>{error}</Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence mode="wait">
+          {step.kind === 'credentials' && (
+            <motion.form
+              key="step-credentials"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              transition={{ duration: 0.22, ease: EASE }}
+              onSubmit={(e) => submitCredentials(e)}
+              className="space-y-4"
+            >
+              <Field label="Email">
+                {(id) => (
+                  <Input
+                    id={id}
+                    type="email"
+                    autoComplete="username"
+                    placeholder="nama@ruangteduh.test"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-10"
+                  />
+                )}
+              </Field>
+              <Field label="Password">
+                {(id) => (
+                  <div className="relative">
+                    <Input
+                      id={id}
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="h-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-1.5 text-ink-subtle transition-colors hover:bg-rail hover:text-ink"
+                    >
+                      {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+                    </button>
+                  </div>
+                )}
+              </Field>
+              <div className="pt-2">
+                <CircleRevealButton label="Masuk" loading={busy} />
+              </div>
+            </motion.form>
+          )}
+
+          {step.kind === 'company' && (
+            <motion.form
+              key="step-company"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.22, ease: EASE }}
+              onSubmit={(e) => submitCredentials(e, String(new FormData(e.currentTarget).get('companyId')))}
+              className="space-y-4"
+            >
+              <Field label="Perusahaan">
+                {(id) => (
+                  <Select id={id} name="companyId" required>
+                    {step.companies.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <div className="space-y-2 pt-1">
+                <CircleRevealButton label="Lanjut" loading={busy} />
+                <Button variant="ghost" className="w-full" onClick={backToStart}>
+                  Kembali
+                </Button>
+              </div>
+            </motion.form>
+          )}
+
+          {step.kind === 'mfa_setup' && (
+            <motion.form
+              key="step-mfa-setup"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.22, ease: EASE }}
+              onSubmit={submitCode}
+              className="space-y-4"
+            >
+              <div className="flex items-start gap-2.5 rounded-md border border-line bg-canvas/70 p-3.5 text-xs leading-relaxed text-ink-muted">
+                <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" aria-hidden />
+                <p>
+                  Pindai kode QR menggunakan Google Authenticator, Microsoft Authenticator, atau 1Password, lalu masukkan kode 6 digitnya.
+                </p>
+              </div>
+              {step.otpauthUrl ? (
+                <>
+                  <div className="flex justify-center rounded-lg border border-line bg-white p-4">
+                    <QRCode value={step.otpauthUrl} size={172} />
+                  </div>
+                  <details className="text-xs text-ink-muted">
+                    <summary className="cursor-pointer hover:text-ink">Tidak bisa memindai? Masukkan kode manual</summary>
+                    <code className="mt-2 block break-all rounded-md border border-line bg-canvas p-2.5 font-mono text-ink">
+                      {step.secret}
+                    </code>
+                  </details>
+                </>
+              ) : (
+                <Spinner label="Menyiapkan kode QR…" />
+              )}
+              <CodeField />
+              <div className="space-y-2 pt-1">
+                <CircleRevealButton label="Aktifkan & masuk" loading={busy} disabled={!step.otpauthUrl} />
+                <Button variant="ghost" className="w-full" onClick={backToStart}>
+                  Batal
+                </Button>
+              </div>
+            </motion.form>
+          )}
+
+          {step.kind === 'mfa_verify' && (
+            <motion.form
+              key="step-mfa-verify"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.22, ease: EASE }}
+              onSubmit={submitCode}
+              className="space-y-4"
+            >
+              <CodeField />
+              <div className="space-y-2 pt-1">
+                <CircleRevealButton label="Verifikasi" loading={busy} />
+                <Button variant="ghost" className="w-full" onClick={backToStart}>
+                  Batal
+                </Button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </div>
+    </motion.div>
   );
 }
 
@@ -264,7 +328,7 @@ function CodeField() {
           placeholder="000000"
           required
           autoFocus
-          className="text-center font-mono text-lg tracking-[0.4em]"
+          className="h-11 text-center font-mono text-lg tracking-[0.4em]"
         />
       )}
     </Field>
@@ -273,49 +337,86 @@ function CodeField() {
 
 export default function LoginPage() {
   return (
-    <main className="grid min-h-screen lg:grid-cols-12">
-      {/* Real full-bleed architectural studio photograph */}
-      <section className="relative hidden overflow-hidden bg-[#1B1917] lg:col-span-5 lg:flex lg:flex-col lg:justify-between">
-        <Image
-          src="/images/studio-interior.png"
-          alt="Interior studio PT Ruang Teduh Karya"
-          fill
-          priority
-          sizes="(min-width: 1024px) 42vw, 0px"
-          className="object-cover object-center"
-        />
-        {/* Gentle top & strong bottom warm scrim so photography breathes while text stays crisp */}
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/15 to-[#161412]/90"
-        />
+    <MotionConfig reducedMotion="user">
+      <main className="grid min-h-screen lg:grid-cols-12">
+        {/* Left Living Architectural Studio Panel */}
+        <section className="relative hidden overflow-hidden bg-[#161412] lg:col-span-6 lg:flex lg:flex-col lg:justify-between">
+          {/* Studio photograph with gentle entrance zoom */}
+          <motion.div
+            initial={{ scale: 1.07, opacity: 0.8 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 1.3, ease: EASE }}
+            className="absolute inset-0"
+          >
+            <Image
+              src="/images/studio-interior.png"
+              alt="Interior studio PT Ruang Teduh Karya"
+              fill
+              priority
+              sizes="(min-width: 1024px) 50vw, 0px"
+              className="object-cover object-center opacity-75"
+            />
+          </motion.div>
 
-        <div className="relative z-10 flex items-center gap-2.5 p-10 xl:p-12">
-          <BrandMark />
-          <div>
-            <p className="text-sm font-semibold leading-tight tracking-tight text-white">TeduhHR</p>
-            <p className="text-[11px] leading-tight text-stone-200/90">PT Ruang Teduh Karya</p>
-          </div>
-        </div>
+          {/* Warm editorial scrim + Living Fluted-Glass Sunlight + Animated Blueprint SVG */}
+          <div
+            aria-hidden
+            className="absolute inset-0 bg-gradient-to-b from-[#141210]/70 via-[#141210]/35 to-[#141210]/95"
+          />
+          <FlutedGlassSunlight />
+          <ArchitecturalBlueprintOverlay />
 
-        <div className="relative z-10 p-10 xl:p-12">
-          <div className="max-w-md space-y-3">
-            <h2 className="text-2xl font-semibold leading-snug tracking-tight text-white xl:text-[28px]">
-              Catatan kepegawaian dan kompensasi dalam satu sistem yang tertib.
-            </h2>
-            <p className="text-sm text-stone-200/85">
-              Studio Arsitektur & Design-Build · Jakarta · Bandung · Bali
-            </p>
-          </div>
-        </div>
-      </section>
+          {/* Top Bar: Brand + Live Compass Coordinate Pill */}
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="relative z-10 flex items-center justify-between gap-4 p-10 xl:p-12"
+          >
+            <div className="flex items-center gap-2.5">
+              <BrandMark />
+              <div>
+                <p className="text-sm font-semibold leading-tight tracking-tight text-white">TeduhHR</p>
+                <p className="text-[11px] leading-tight text-stone-200/85">PT Ruang Teduh Karya</p>
+              </div>
+            </div>
+          </motion.div>
 
-      {/* Clean right form surface */}
-      <section className="bg-architectural flex items-center justify-center px-6 py-12 lg:col-span-7">
-        <Suspense fallback={<Spinner />}>
-          <LoginForm />
-        </Suspense>
-      </section>
-    </main>
+          {/* Bottom Editorial Headline + Interactive Fanned Studio Cards */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: EASE }}
+            className="relative z-10 space-y-6 p-10 xl:p-12"
+          >
+            <div className="max-w-lg space-y-2.5">
+              <h2 className="text-3xl font-semibold leading-[1.12] tracking-[-0.025em] text-white xl:text-[34px]">
+                Catatan kepegawaian dan kompensasi dalam satu sistem yang tertib.
+              </h2>
+              <p className="text-sm text-stone-200/80">
+                Studio Arsitektur & Design-Build
+              </p>
+            </div>
+
+            <FannedStudioCards />
+          </motion.div>
+        </section>
+
+        {/* Right Form Surface with subtle drifting warm ambient glow */}
+        <section className="bg-architectural relative flex items-center justify-center overflow-hidden px-6 py-12 lg:col-span-6">
+          <div
+            aria-hidden
+            className="animate-orb-float pointer-events-none absolute -right-24 top-1/4 size-96 rounded-full bg-brand-200/45 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="animate-orb-reverse pointer-events-none absolute -left-20 bottom-10 size-72 rounded-full bg-amber-200/30 blur-3xl"
+          />
+          <Suspense fallback={<Spinner />}>
+            <LoginForm />
+          </Suspense>
+        </section>
+      </main>
+    </MotionConfig>
   );
 }

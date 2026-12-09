@@ -30,12 +30,12 @@ async function bootstrap() {
   }
   const config = loadConfig();
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  // IP klien asli dibutuhkan untuk audit log & rate limit saat di belakang reverse proxy.
-  app.set('trust proxy', 'loopback');
+  // IP klien asli dibutuhkan untuk audit log & rate limit saat di belakang reverse proxy (Render/Nginx/Cloudflare).
+  app.set('trust proxy', 1);
   configureApp(app, config.corsOrigin);
   app.enableShutdownHooks();
-  await app.listen(config.port);
-  Logger.log(`API berjalan di http://localhost:${config.port}/api`, 'Bootstrap');
+  await app.listen(config.port, '0.0.0.0');
+  Logger.log(`API berjalan di http://0.0.0.0:${config.port}/api`, 'Bootstrap');
 }
 
 if (require.main === module) {

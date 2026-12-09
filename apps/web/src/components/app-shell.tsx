@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { MotionConfig, motion } from 'framer-motion';
 import {
   Banknote,
   Bell,
@@ -233,20 +234,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                       className={cn(
                         'relative flex items-center rounded-md py-2 text-[13px] font-medium transition-colors',
                         isCompact ? 'justify-center px-2' : 'gap-2.5 px-2.5',
-                        active
-                          ? 'bg-surface text-ink shadow-[0_1px_2px_rgba(24,23,21,0.06)] ring-1 ring-line'
-                          : 'text-ink-muted hover:bg-black/[0.04] hover:text-ink',
+                        active ? 'text-ink' : 'text-ink-muted hover:bg-black/[0.04] hover:text-ink',
                       )}
                     >
+                      {active && (
+                        <motion.span
+                          layoutId="sidebar-active-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-md bg-surface shadow-[0_1px_2px_rgba(24,23,21,0.06)] ring-1 ring-line"
+                        />
+                      )}
                       <item.icon
-                        className={cn('size-4 shrink-0', active ? 'text-brand-600' : 'text-ink-subtle')}
+                        className={cn('relative z-10 size-4 shrink-0', active ? 'text-brand-600' : 'text-ink-subtle')}
                         aria-hidden
                       />
-                      {!isCompact && <span className="flex-1">{item.label}</span>}
+                      {!isCompact && <span className="relative z-10 flex-1">{item.label}</span>}
                       {item.href === '/approvals' && pendingCount > 0 && (
                         <span
                           className={cn(
-                            'rounded-full bg-brand-600 font-mono text-[10px] font-semibold text-white tabular',
+                            'relative z-10 rounded-full bg-brand-600 font-mono text-[10px] font-semibold text-white tabular',
                             isCompact ? 'absolute right-1.5 top-1 px-1 py-0 leading-tight' : 'px-1.5 py-0.5',
                           )}
                         >
@@ -302,6 +308,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 
   return (
+    <MotionConfig reducedMotion="user">
     <div
       className={cn(
         'bg-architectural min-h-screen transition-[padding] duration-200 print:bg-white print:pl-0',
@@ -397,6 +404,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <QuickJumpModal open={cmdOpen} onClose={() => setCmdOpen(false)} navItems={flatNav} />
     </div>
+    </MotionConfig>
   );
 }
 
